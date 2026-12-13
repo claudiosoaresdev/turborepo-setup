@@ -14,6 +14,7 @@ for pm in npm pnpm; do
   rm -rf "app-$pm"
   npx --yes create-turbo@latest "app-$pm" -m "$pm" >/dev/null
   cd "app-$pm"
+  [ -d .git ] || { git init -q -b main && git add -A && git -c user.name=ci -c user.email=ci@example.com commit -qm "Initial commit from create-turbo"; }
 
   # trava: app do usuário faz o script parar sem apagar nada
   mkdir -p apps/minha-api && echo '{"name":"api"}' > apps/minha-api/package.json
