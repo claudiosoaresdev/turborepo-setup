@@ -6,6 +6,17 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-13
+
+### Added
+
+- Testes unitários do script e teste ponta a ponta com o `create-turbo` (npm e pnpm) no CI.
+- Trava de segurança dentro do `clean-turborepo.sh`: pasta fora do starter, working tree sujo ou histórico com mais de um commit fazem o script sair com 3 sem apagar nada. `--force` para seguir com o ok do usuário.
+
+### Changed
+
+- Commit numa `feature/clean-project` com gitflow opcional: a skill pergunta antes de criar a `develop` num repo novo.
+
 ## [1.0.0] - 2026-12-13
 
 ### Added
@@ -18,5 +29,6 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - README com instalação no Claude Code, Codex, Antigravity e claude.ai.
 - Validação automática da skill no GitHub Actions.
 
-[Unreleased]: https://github.com/claudiosoaresdev/turborepo-setup/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/claudiosoaresdev/turborepo-setup/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/claudiosoaresdev/turborepo-setup/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/claudiosoaresdev/turborepo-setup/releases/tag/v1.0.0

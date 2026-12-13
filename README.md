@@ -29,10 +29,10 @@ Nada novo. A skill só **remove** os exemplos e **reinstala** as dependências q
 
 ## Como funciona
 
-1. **Confere antes de apagar:** sem `turbo.json`, para. Working tree sujo ou conteúdo além do starter em `apps/` e `packages/`? Pergunta antes.
+1. **Confere antes de apagar, dentro do script:** sem `turbo.json`, para. Pasta que não é do starter em `apps/` ou `packages/`, working tree sujo ou histórico com mais de um commit: o script lista o motivo e sai **sem apagar nada**. Só segue com `--force`, depois do seu ok.
 2. **Limpa** com `clean-turborepo.sh`: detecta o gerenciador (`packageManager`, `devEngines` ou lockfile), apaga os exemplos, registra `config/*` (no `package.json` ou no `pnpm-workspace.yaml`), apaga `node_modules` e lockfiles, reinstala e confirma que o `turbo` roda.
-3. **Commit pelo gitflow** numa `feature/clean-project` a partir da `develop` (criada a partir da `main` se não existir).
-4. **Merge na `develop`**, só com o seu ok. A `main` não recebe a limpeza: pelo gitflow, só entra num release.
+3. **Commit numa `feature/clean-project`:** a partir da `develop` se o repo usa gitflow; num repo novo, a skill pergunta se você quer adotar gitflow antes de criar a `develop`.
+4. **Merge** (na `develop` ou via PR), só com o seu ok. Nunca commita direto na `main`.
 
 ## Quando usar
 
@@ -109,6 +109,11 @@ skills/turborepo-setup/
 ├── SKILL.md                     # passo a passo
 └── scripts/clean-turborepo.sh   # limpeza, reinstalação e validação
 ```
+
+## Testes
+
+- **Unitários** (`tests/clean-turborepo.test.mjs`): a trava (app extra, working tree sujo, histórico com mais commits, pasta sem `turbo.json`), o `--force` e o registro de `config/*` no npm e no pnpm.
+- **Ponta a ponta** (`tests/e2e.sh`): `create-turbo` de verdade com npm e pnpm, prova que a trava para com um app do usuário e que a limpeza deixa só `.gitkeep` com o `turbo` rodando. Roda no CI a cada push.
 
 ## Depois da limpeza
 

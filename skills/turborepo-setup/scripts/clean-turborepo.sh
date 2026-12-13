@@ -2,14 +2,48 @@
 # Limpa um monorepo gerado pelo create-turbo: remove apps e packages de exemplo,
 # mantém as pastas, cria config/, registra config/* nos workspaces, reescreve o
 # README, reinstala as dependências e valida o turbo.
-# Uso: bash clean-turborepo.sh [raiz-do-repo]
+# Uso: bash clean-turborepo.sh [raiz-do-repo] [--force]
+#   Antes de apagar, confere se apps/ e packages/ só têm o starter do create-turbo
+#   (docs, web, ui, eslint-config, typescript-config), se o working tree está limpo e se
+#   o histórico tem só o commit inicial. Se algo não bater, lista e sai com código 3 sem
+#   apagar nada. --force pula essa trava (use só com o ok do usuário).
 set -euo pipefail
 
-ROOT="${1:-$(pwd)}"
+ROOT=""; FORCE=0
+for a in "$@"; do
+  case "$a" in
+    --force) FORCE=1 ;;
+    -h|--help) sed -n '2,9p' "$0"; exit 0 ;;
+    *) ROOT="$a" ;;
+  esac
+done
+ROOT="${ROOT:-$(pwd)}"
 cd "$ROOT"
 
 [ -f turbo.json ] || [ -f turbo.jsonc ] || { echo "ERRO: turbo.json não encontrado em $ROOT" >&2; exit 1; }
 [ -f package.json ] || { echo "ERRO: package.json não encontrado em $ROOT" >&2; exit 1; }
+
+# --- trava: só apaga o que veio do create-turbo -----------------------------
+STARTER=" docs web ui eslint-config typescript-config "
+problems=()
+for dir in apps packages; do
+  [ -d "$dir" ] || continue
+  while IFS= read -r name; do
+    [ -z "$name" ] && continue
+    case "$STARTER" in *" $name "*) ;; *) problems+=("$dir/$name não faz parte do starter") ;; esac
+  done < <(find "$dir" -mindepth 1 -maxdepth 1 ! -name .gitkeep -print | sed "s#.*/##")
+done
+if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  [ -n "$(git status --porcelain)" ] && problems+=("working tree com mudanças não commitadas")
+  commits=$(git rev-list --count HEAD 2>/dev/null || echo 0)
+  [ "$commits" -gt 1 ] && problems+=("histórico com $commits commits (o create-turbo cria 1)")
+fi
+if [ ${#problems[@]} -gt 0 ] && [ "$FORCE" -eq 0 ]; then
+  echo "PARADO: este monorepo parece ter conteúdo além do starter. Nada foi apagado." >&2
+  printf '  - %s\n' "${problems[@]}" >&2
+  echo "Confirme com o usuário e rode de novo com --force para limpar mesmo assim." >&2
+  exit 3
+fi
 
 # --- gerenciador de pacotes -------------------------------------------------
 PM="$(node -e '
@@ -95,7 +129,7 @@ esac
 # --- validar ---------------------------------------------------------------
 OUT="$("$PM" exec turbo run build 2>&1 || true)"
 echo "$OUT" | tail -5
-if echo "$OUT" | grep -q "0 total"; then
+if grep -q "0 total" <<<"$OUT"; then
   echo "OK: turbo roda e não há tarefas (monorepo vazio)"
 else
   echo "ATENÇÃO: saída do turbo inesperada, confira acima" >&2; exit 1
