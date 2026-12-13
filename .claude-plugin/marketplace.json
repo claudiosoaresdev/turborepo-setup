@@ -1,0 +1,18 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "turborepo-setup",
+  "description": "Skill que limpa um monorepo recém-gerado pelo create-turbo: remove apps e packages de exemplo, cria a pasta config/ e registra os workspaces. Funciona com npm, pnpm, yarn e bun.",
+  "owner": {
+    "name": "Claudio Soares",
+    "url": "https://github.com/claudiosoaresdev"
+  },
+  "plugins": [
+    {
+      "name": "turborepo-setup",
+      "description": "Skill que limpa um monorepo recém-gerado pelo create-turbo: remove apps e packages de exemplo, cria a pasta config/ e registra os workspaces. Funciona com npm, pnpm, yarn e bun.",
+      "version": "1.0.0",
+      "source": "./",
+      "category": "development"
+    }
+  ]
+}
